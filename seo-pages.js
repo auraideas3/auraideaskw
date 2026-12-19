@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{const y=document.querySelectorAll('[data-year]');y.forEach(el=>el.textContent=new Date().getFullYear());const menu=document.querySelector('[data-menu]');const toggle=document.querySelector('[data-menu-toggle]');if(toggle&&menu)toggle.addEventListener('click',()=>menu.classList.toggle('hidden'));});
