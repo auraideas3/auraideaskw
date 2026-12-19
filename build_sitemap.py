@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 from urllib.parse import quote
 from xml.sax.saxutils import escape
 from datetime import datetime, timezone
@@ -37,8 +38,14 @@ for f in root.rglob('index.html'):
 paths = sorted(set(paths), key=lambda p: (0 if p in {'/', '/المدونة/', '/about/', '/خدماتنا/', '/contact/'} else 1, p))
 now = datetime.now(timezone.utc).date().isoformat()
 xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-for path in paths:
-    loc = base + quote(path, safe='/:')
+generated_locs = {base + quote(path, safe='/:') for path in paths}
+preserved_locs = set()
+existing_sitemap = root / 'sitemap.xml'
+if existing_sitemap.exists():
+    for loc in re.findall(r'<loc>(.*?)</loc>', existing_sitemap.read_text(encoding='utf-8', errors='ignore')):
+        if loc.startswith(base + '/') or loc == base:
+            preserved_locs.add(loc)
+for loc in sorted(generated_locs | preserved_locs):
     xml.append(f'  <url><loc>{escape(loc)}</loc><lastmod>{now}</lastmod></url>')
 xml.append('</urlset>')
 (root / 'sitemap.xml').write_text('\n'.join(xml) + '\n', encoding='utf-8')
